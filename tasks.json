@@ -1,0 +1,68 @@
+[
+    {
+        "id": 1,
+        "title": "Read 20 pages",
+        "category": "Reading",
+        "repeat": "Every Day",
+        "date": "2025-11-27",
+        "notes": "Book: Atomic Habits",
+        "done": true,
+        "created": "2025-11-27T20:49:06.342348",
+        "progress": 100
+    },
+    {
+        "id": 2,
+        "title": "Math practice (updated)",
+        "category": "Study",
+        "repeat": "Weekdays",
+        "date": "",
+        "notes": "Linear equations",
+        "done": false,
+        "created": "2025-11-27T20:49:06.453470",
+        "progress": 0
+    },
+    {
+        "id": 3,
+        "title": "Oil painting study",
+        "category": "Painting",
+        "repeat": "Weekends",
+        "date": "",
+        "notes": "Landscape",
+        "done": false,
+        "created": "2025-11-27T20:49:06.483919",
+        "progress": 0
+    },
+    {
+        "id": 4,
+        "title": "Morning run",
+        "category": "Workout",
+        "repeat": "Every Day",
+        "date": "",
+        "notes": "5km",
+        "done": false,
+        "created": "2025-11-27T20:49:06.516159",
+        "progress": 0
+    },
+    {
+        "id": 5,
+        "title": "Budget review",
+        "category": "Finance",
+        "repeat": "None",
+        "date": "2025-11-27",
+        "notes": "Track expenses",
+        "done": false,
+        "created": "2025-11-27T20:49:06.560115",
+        "progress": 0
+    },
+    {
+        "id": 6,
+        "title": "nm",
+        "category": "Reading",
+        "repeat": "Weekends",
+        "date": "2025-11-21",
+        "notes": "",
+        "done": false,
+        "created": "2025-11-27T20:51:06.488700",
+        "progress": 0
+    }
+]

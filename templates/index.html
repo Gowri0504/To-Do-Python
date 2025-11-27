@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ultimate To-Do — Compact</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- Floating illustrated header -->
+<header class="hero">
+  <div class="hero-left">
+    <div class="date-big" id="headerDate"></div>
+    <div class="sub">Plan your day • Stay focused</div>
+  </div>
+  <div class="hero-illustration" aria-hidden="true">
+    <!-- minimal illustration (SVG) -->
+    <svg width="140" height="120" viewBox="0 0 140 120" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="28" width="120" height="72" rx="10" fill="#fff" opacity="0.08"/>
+      <g transform="translate(8,18)">
+        <rect x="6" y="6" width="70" height="12" rx="6" fill="#fff" opacity="0.12"/>
+        <circle cx="96" cy="20" r="18" fill="#ffdd57" />
+        <path d="M88 14 L104 14 L96 32 Z" fill="#fff"/>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="top-controls">
+    <div class="progress-wrap">
+      <svg class="progress-ring" width="72" height="72">
+        <circle class="ring-bg" cx="36" cy="36" r="30" />
+        <circle class="ring" cx="36" cy="36" r="30" stroke-linecap="round"/>
+      </svg>
+      <div class="progress-text" id="progressText">0%</div>
+    </div>
+
+    <div class="cal-mini">
+      <button id="openCalendar" class="neon">Calendar</button>
+      <button id="openAdd" class="neon primary">+ Add Task</button>
+    </div>
+  </nav>
+
+  <section class="content">
+    <aside class="calendar-panel" id="calendarPanel">
+      <div class="month-head">
+        <button id="prevMonth">&lt;</button>
+        <div id="monthLabel"></div>
+        <button id="nextMonth">&gt;</button>
+      </div>
+      <div class="weekdays">Su Mo Tu We Th Fr Sa</div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+    </aside>
+
+    <section class="tasks-section">
+      <div class="filters">
+        <select id="categoryFilter">
+          <option value="All">All Categories</option>
+          <option>Reading</option>
+          <option>Study</option>
+          <option>Painting</option>
+          <option>Workout</option>
+          <option>Finance</option>
+          <option>General</option>
+        </select>
+
+        <select id="repeatFilter">
+          <option value="All">All Schedules</option>
+          <option>Every Day</option>
+          <option>Weekdays</option>
+          <option>Weekends</option>
+          <option>None</option>
+        </select>
+
+        <input id="searchBox" placeholder="Search tasks..." />
+      </div>
+
+      <div id="taskList" class="task-list">
+        <!-- initial tasks injected server-side (safe because backend normalizes fields) -->
+        {% for t in tasks %}
+        <article class="task-card {% if t.done %}done{% endif %}" data-index="{{ loop.index0 }}" data-date="{{ t.date }}" data-repeat="{{ t.repeat }}" data-category="{{ t.category }}">
+          <div class="task-left">
+            <div class="task-icon">{{ (t.category or 'G')[0] | upper }}</div>
+            <div class="task-main">
+              <h3 class="task-title">{{ t.title }}</h3>
+              <div class="meta">
+                <span class="chip">{{ t.category }}</span>
+                <span class="chip small">{{ t.repeat }}</span>
+                {% if t.date %}<span class="chip date">{{ t.date }}</span>{% endif %}
+              </div>
+              <p class="notes">{{ t.notes }}</p>
+            </div>
+          </div>
+
+          <div class="task-actions">
+            <button class="btn-ghost toggle">✔</button>
+            <button class="btn-ghost edit">✎</button>
+            <button class="btn-ghost delete">🗑</button>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+  </section>
+</main>
+
+<!-- Slide-up Add/Edit Modal -->
+<div id="modal" class="modal">
+  <form id="taskForm" class="modal-content">
+    <h2 id="modalTitle">Add Task</h2>
+
+    <label>Title
+      <input name="title" id="fTitle" required maxlength="100" />
+    </label>
+
+    <label>Category
+      <select id="fCategory" name="category">
+        <option>General</option>
+        <option>Reading</option>
+        <option>Study</option>
+        <option>Painting</option>
+        <option>Workout</option>
+        <option>Finance</option>
+      </select>
+    </label>
+
+    <label>Repeat
+      <select id="fRepeat" name="repeat">
+        <option>None</option>
+        <option>Every Day</option>
+        <option>Weekdays</option>
+        <option>Weekends</option>
+        <option>Custom</option>
+      </select>
+    </label>
+
+    <label>Date
+      <input type="date" id="fDate" name="date" />
+    </label>
+
+    <label>Notes
+      <textarea id="fNotes" name="notes" rows="2"></textarea>
+    </label>
+
+    <div class="modal-actions">
+      <button type="submit" class="neon primary" id="saveBtn">Save</button>
+      <button type="button" class="neon" id="cancelBtn">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<script>
+/* --------------- client logic --------------- */
+const tasksFromServer = {{ tasks|tojson }};
+let tasks = tasksFromServer.slice();
+const taskListEl = document.getElementById('taskList');
+const progressText = document.getElementById('progressText');
+const ring = document.querySelector('.ring');
+
+function updateProgress(){
+  const total = tasks.length || 1;
+  const done = tasks.filter(t => t.done).length;
+  const pct = Math.round((done/total)*100);
+  progressText.textContent = pct + '%';
+  const radius = 30;
+  const circ = 2 * Math.PI * radius;
+  const offset = circ - (pct/100)*circ;
+  ring.style.strokeDasharray = `${circ} ${circ}`;
+  ring.style.strokeDashoffset = offset;
+}
+updateProgress();
+
+function renderList(filterDate=null, category='All', repeat='All', q=''){
+  taskListEl.innerHTML = '';
+  tasks.forEach((t, idx)=>{
+    if(category !== 'All' && t.category !== category) return;
+    if(repeat !== 'All' && t.repeat !== repeat && !(repeat === 'All')) return;
+    if(filterDate){
+      if(t.date !== filterDate){
+        const d = new Date(filterDate);
+        const dow = d.getDay();
+        if(t.repeat === 'Every Day'){} 
+        else if(t.repeat === 'Weekdays' && (dow===0||dow===6)) return;
+        else if(t.repeat === 'Weekends' && (dow!==0&&dow!==6)) return;
+        else if(t.repeat === 'None') return;
+      }
+    }
+    if(q && !t.title.toLowerCase().includes(q.toLowerCase()) && !(t.notes||'').toLowerCase().includes(q.toLowerCase())) return;
+
+    const art = document.createElement('article');
+    art.className = 'task-card' + (t.done ? ' done' : '');
+    art.dataset.index = idx;
+    art.dataset.date = t.date || '';
+    art.dataset.repeat = t.repeat || '';
+    art.dataset.category = t.category || '';
+
+    art.innerHTML = `
+      <div class="task-left">
+        <div class="task-icon" title="${t.category}">${(t.category||'G')[0].toUpperCase()}</div>
+        <div class="task-main">
+          <h3 class="task-title">${escapeHtml(t.title)}</h3>
+          <div class="meta">
+            <span class="chip">${escapeHtml(t.category)}</span>
+            <span class="chip small">${escapeHtml(t.repeat)}</span>
+            ${t.date ? `<span class="chip date">${t.date}</span>` : ''}
+          </div>
+          <p class="notes">${escapeHtml(t.notes||'')}</p>
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="btn-ghost toggle">✔</button>
+        <button class="btn-ghost edit">✎</button>
+        <button class="btn-ghost delete">🗑</button>
+      </div>
+    `;
+    taskListEl.appendChild(art);
+  });
+  attachHandlers();
+  updateProgress();
+}
+
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function attachHandlers(){
+  document.querySelectorAll('.task-card .toggle').forEach(btn=>{
+    btn.onclick = async (e)=>{
+      const idx = +e.target.closest('.task-card').dataset.index;
+      await fetch(`/toggle/${idx}`, {method:'POST'});
+      tasks[idx].done = !tasks[idx].done;
+      renderList();
+    };
+  });
+  document.querySelectorAll('.task-card .delete').forEach(btn=>{
+    btn.onclick = async (e)=>{
+      const idx = +e.target.closest('.task-card').dataset.index;
+      if(!confirm('Delete this task?')) return;
+      await fetch(`/delete/${idx}`, {method:'POST'});
+      tasks.splice(idx,1);
+      renderList();
+    };
+  });
+  document.querySelectorAll('.task-card .edit').forEach(btn=>{
+    btn.onclick = (e)=>{
+      const idx = +e.target.closest('.task-card').dataset.index;
+      openModal('edit', idx);
+    };
+  });
+}
+
+/* Modal logic */
+const modal = document.getElementById('modal');
+const form = document.getElementById('taskForm');
+const fTitle = document.getElementById('fTitle');
+const fCategory = document.getElementById('fCategory');
+const fRepeat = document.getElementById('fRepeat');
+const fDate = document.getElementById('fDate');
+const fNotes = document.getElementById('fNotes');
+let editingIndex = -1;
+
+function openModal(mode='add', idx=-1){
+  editingIndex = idx;
+  document.getElementById('modalTitle').textContent = mode === 'edit' ? 'Edit Task' : 'Add Task';
+  if(mode === 'edit' && idx >= 0){
+    const t = tasks[idx];
+    fTitle.value = t.title;
+    fCategory.value = t.category;
+    fRepeat.value = t.repeat || 'None';
+    fDate.value = t.date || '';
+    fNotes.value = t.notes || '';
+  } else {
+    fTitle.value = '';
+    fCategory.value = 'General';
+    fRepeat.value = 'None';
+    fDate.value = '';
+    fNotes.value = '';
+  }
+  modal.classList.add('open');
+}
+
+document.getElementById('openAdd').onclick = ()=> openModal('add', -1);
+document.getElementById('cancelBtn').onclick = ()=> { modal.classList.remove('open'); editingIndex = -1; };
+
+form.onsubmit = async (ev)=>{
+  ev.preventDefault();
+  const payload = {
+    title: fTitle.value.trim(),
+    category: fCategory.value,
+    repeat: fRepeat.value,
+    date: fDate.value,
+    notes: fNotes.value
+  };
+  if(editingIndex >= 0){
+    await fetch(`/update/${editingIndex}`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    tasks[editingIndex] = {...tasks[editingIndex], ...payload};
+  } else {
+    const res = await fetch('/add', {
+      method:'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const body = await res.json();
+    if(body.task) tasks.push(body.task);
+  }
+  modal.classList.remove('open');
+  editingIndex = -1;
+  renderList();
+};
+
+/* Filters, search */
+document.getElementById('categoryFilter').onchange = ()=> applyFilters();
+document.getElementById('repeatFilter').onchange = ()=> applyFilters();
+document.getElementById('searchBox').oninput = ()=> applyFilters();
+
+function applyFilters(){
+  const cat = document.getElementById('categoryFilter').value;
+  const rep = document.getElementById('repeatFilter').value;
+  const q = document.getElementById('searchBox').value;
+  renderList(selectedDate, cat, rep, q);
+}
+
+/* Calendar implementation */
+let viewDate = new Date();
+let selectedDate = null;
+const monthLabel = document.getElementById('monthLabel');
+const grid = document.getElementById('calendarGrid');
+
+function buildCalendar(){
+  grid.innerHTML = '';
+  const year = viewDate.getFullYear(), month = viewDate.getMonth();
+  monthLabel.textContent = viewDate.toLocaleString(undefined, {month:'long', year:'numeric'});
+  const first = new Date(year, month, 1);
+  const startDay = first.getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+
+  for(let i=0;i<startDay;i++){
+    const empty = document.createElement('div'); empty.className='day empty'; grid.appendChild(empty);
+  }
+  for(let d=1; d<=daysInMonth; d++){
+    const dayCell = document.createElement('div');
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    dayCell.className = 'day';
+    dayCell.innerHTML = `<div class="num">${d}</div>`;
+    const has = tasks.some(t=>{
+      if(t.date===dateStr) return true;
+      const dt = new Date(dateStr);
+      const dow = dt.getDay();
+      if(t.repeat === 'Every Day') return true;
+      if(t.repeat === 'Weekdays' && dow>=1 && dow<=5) return true;
+      if(t.repeat === 'Weekends' && (dow===0 || dow===6)) return true;
+      return false;
+    });
+    if(has) dayCell.classList.add('has-task');
+    dayCell.onclick = ()=> {
+      selectedDate = dateStr;
+      document.querySelectorAll('.day').forEach(e=>e.classList.remove('selected'));
+      dayCell.classList.add('selected');
+      renderList(selectedDate, document.getElementById('categoryFilter').value, document.getElementById('repeatFilter').value, document.getElementById('searchBox').value);
+    };
+    grid.appendChild(dayCell);
+  }
+}
+document.getElementById('prevMonth').onclick = ()=> { viewDate.setMonth(viewDate.getMonth()-1); buildCalendar(); };
+document.getElementById('nextMonth').onclick = ()=> { viewDate.setMonth(viewDate.getMonth()+1); buildCalendar(); };
+document.getElementById('openCalendar').onclick = ()=> { document.querySelector('.calendar-panel').classList.toggle('visible'); };
+
+/* header date */
+document.getElementById('headerDate').textContent = new Date().toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'});
+
+/* initial render */
+renderList();
+buildCalendar();
+
+/* polling to sync with disk (optional) */
+setInterval(async ()=>{
+  try{
+    const res = await fetch('/tasks');
+    const server = await res.json();
+    tasks = server;
+    renderList(selectedDate, document.getElementById('categoryFilter').value, document.getElementById('repeatFilter').value, document.getElementById('searchBox').value);
+    buildCalendar();
+    updateProgress();
+  }catch(e){ /* ignore */ }
+}, 8000);
+</script>
+</body>
+</html>

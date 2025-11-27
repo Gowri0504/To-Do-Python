@@ -1,0 +1,109 @@
+/* Reset & fonts */
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+  background: linear-gradient(135deg,#0f172a 0%, #1b1dcf 45%, #6b4eff 100%);
+  color:#fff; -webkit-font-smoothing:antialiased;
+}
+
+/* HERO floating header */
+.hero{
+  display:flex;justify-content:space-between;align-items:center;padding:28px 24px 6px;
+  position:sticky;top:0;backdrop-filter: blur(6px); z-index:5;
+}
+.hero-left .date-big{
+  font-size:20px;font-weight:700;letter-spacing:0.2px;
+}
+.hero-left .sub{opacity:0.9;font-size:13px;margin-top:6px;color:rgba(255,255,255,0.9)}
+
+/* main wrap */
+.wrap{max-width:980px;margin:18px auto;padding:18px}
+.top-controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.progress-wrap{display:flex;align-items:center;gap:12px;position:relative}
+.progress-ring{transform:rotate(-90deg)}
+.progress-ring .ring-bg{fill:none;stroke:rgba(255,255,255,0.08);stroke-width:6}
+.progress-ring .ring{fill:none;stroke:#7afcff;stroke-width:6;transition:stroke-dashoffset 600ms cubic-bezier(.2,.9,.2,1)}
+.progress-text{position:absolute;left:8px;top:14px;font-size:14px;color:#fff}
+
+/* neon buttons */
+.neon{
+  padding:9px 14px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.12); color:#fff;
+  box-shadow:0 6px 18px rgba(0,0,0,0.2); cursor:pointer;backdrop-filter: blur(6px);
+}
+.neon.primary{background:linear-gradient(90deg,#38b6ff,#6b4eff);box-shadow:0 8px 30px rgba(107,78,255,0.2);border:none}
+.neon:hover{transform:translateY(-2px)}
+
+/* layout */
+.content{display:flex;gap:18px}
+.calendar-panel{width:320px;background:linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02));padding:14px;border-radius:16px;box-shadow:0 6px 22px rgba(0,0,0,0.2)}
+.calendar-panel .month-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calendar-panel button{background:none;border:none;color:#fff;font-weight:700;padding:6px;border-radius:8px}
+.weekdays{opacity:0.7;font-size:12px;margin-bottom:8px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{background:transparent;border-radius:10px;padding:8px;text-align:center;cursor:pointer;transition:all .18s}
+.day .num{font-weight:600}
+.day.has-task{box-shadow:0 6px 18px rgba(0,0,0,0.25);background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04)}
+.day:hover{transform:translateY(-6px)}
+.day.selected{outline:2px solid rgba(122,240,255,0.25);box-shadow:0 8px 30px rgba(58,200,255,0.06)}
+
+/* tasks section */
+.tasks-section{flex:1}
+.filters{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.filters select, .filters input{padding:8px;border-radius:10px;border:none;width:180px}
+.filters input{flex:1}
+
+/* task list */
+.task-list{display:grid;grid-template-columns:repeat(auto-fill, minmax(280px,1fr));gap:14px}
+.task-card{
+  background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.98));
+  color:#0b1220;border-radius:18px;padding:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+  box-shadow: 0 8px 30px rgba(2,6,23,0.25);
+  transform-origin:center; animation:cardIn .45s cubic-bezier(.2,.9,.2,1);
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.995)} to{opacity:1;transform:none}}
+
+.task-left{display:flex;gap:12px;align-items:flex-start;flex:1}
+.task-icon{
+  width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#ffd37a,#ff9fbf);display:flex;align-items:center;justify-content:center;font-weight:800;color:#111;font-size:22px;box-shadow:0 6px 18px rgba(0,0,0,0.12)
+}
+.task-main{flex:1}
+.task-title{margin:0;font-size:16px;letter-spacing:0.1px}
+.meta{display:flex;gap:8px;margin-top:8px}
+.chip{background:rgba(15,23,42,0.03);padding:6px 9px;border-radius:999px;font-size:12px;color:#333}
+.chip.small{opacity:0.9}
+.chip.date{background:linear-gradient(90deg,#d5f6ff,#e9f7ff);font-weight:600}
+
+/* notes */
+.notes{margin:8px 0 0;color:#333;font-size:13px;opacity:0.85}
+
+/* actions */
+.task-actions{display:flex;flex-direction:column;gap:8px}
+.btn-ghost{background:transparent;border:none;padding:8px;border-radius:10px;cursor:pointer;font-weight:700}
+.btn-ghost:hover{background:rgba(0,0,0,0.04)}
+
+/* done state */
+.task-card.done{opacity:0.6;text-decoration:line-through;filter:grayscale(.02)}
+
+/* modal (slide-up) */
+.modal{position:fixed;left:0;right:0;bottom:0;top:0;display:none;justify-content:center;align-items:flex-end;padding:18px;pointer-events:none}
+.modal.open{display:flex;pointer-events:auto}
+.modal-content{width:100%;max-width:420px;background:#fff;padding:18px;border-radius:14px 14px 8px 8px;color:#111;transform:translateY(12px);box-shadow:0 24px 60px rgba(0,0,0,0.35)}
+.modal-content h2{margin:0 0 6px}
+.modal-content label{display:block;margin:8px 0;font-size:13px;color:#222}
+.modal-content input, .modal-content select, .modal-content textarea{
+  width:100%;padding:10px;border-radius:10px;border:1px solid #e6e6e6;margin-top:6px;resize:vertical
+}
+.modal-actions{display:flex;gap:8px;margin-top:12px}
+
+/* responsiveness */
+@media (max-width:900px){
+  .content{flex-direction:column}
+  .calendar-panel{order:2;width:100%}
+  .tasks-section{order:1}
+}
+
+/* small helpers */
+.small{font-size:12px}
+
+/* extra helpers for client-rendered parts */
+.task-container { padding: 18px; }
